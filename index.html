@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Untuk Kamu ❤️</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Reset dasar agar tampilan konsisten di semua browser */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ffe6e9 0%, #ffe6e9 100%); /* Warna netral */
+            background-color: #ffe6e9; /* Fallback pink */
+            font-family: 'Nunito', sans-serif;
+            overflow: hidden; /* Mencegah scroll saat tombol lari */
+        }
+
+        .card {
+            background: #ffe6e9;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); /* Efek bayangan 3D */
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            font-family: 'Fredoka One', cursive;
+            color: #ff4d6d;
+            font-size: 2rem;
+            margin: 20px 0;
+            letter-spacing: 1px;
+        }
+
+        .gif-area img {
+            width: 100%;
+            max-width: 200px;
+            border-radius: 15px;
+            /* Animasi gambar sedikit melayang */
+            animation: float 3s ease-in-out infinite; 
+        }
+
+        /* Animasi Melayang */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px; /* Jarak antar tombol */
+            margin-top: 20px;
+            position: relative;
+            height: 60px; /* Menjaga area tombol tetap stabil */
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        /* Tombol YES */
+        .btn-yes {
+            background-color: #ff4757;
+            color: white;
+            box-shadow: 0 4px 0 #d63031; /* Efek tombol timbul */
+        }
+        
+        .btn-yes:active {
+            transform: translateY(4px); /* Efek ditekan */
+            box-shadow: none;
+        }
+
+        /* Tombol NO */
+        .btn-no {
+            background-color: #f1f2f6;
+            color: #2f3542;
+            box-shadow: 0 4px 0 #dfe4ea;
+            position: relative; /* Wajib relative agar bisa diubah ke absolute */
+            transition: top 0.1s, left 0.1s; /* Gerakan cepat */
+        }
+
+        /* Layar Loading */
+        #loading {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 230, 233, 0.95);
+            z-index: 99;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .spinner {
+            font-size: 3rem;
+            animation: spin 1s infinite linear;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* Hasil Akhir */
+        #result {
+            display: none; /* Disembunyikan dulu */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card" id="main-card">
+        <div class="gif-area">
+            <img src="osos.gif" alt="Cute Bear Ask">
+        </div>
+        <h1>Do you love me?</h1>
+        <div class="btn-group">
+            <button class="btn-yes" onclick="sayYes()">Yes</button>
+            <button class="btn-no" id="btn-no" onmouseover="moveButton()" onclick="moveButton()">No</button>
+        </div>
+    </div>
+
+    <div id="loading">
+        <div class="spinner">❤️</div>
+        <p style="margin-top:10px; font-weight:bold; color:#ff4757;">Processing love...</p>
+    </div>
+
+    <div class="card" id="result">
+        <div class="gif-area">
+            <img src="ask.gif" alt="Bear Hug">
+        </div>
+        <h1>I knew it 🥰 <br>Love you more! ❤️</h1>
+    </div>
+
+    <script>
+        const btnNo = document.getElementById('btn-no');
+        const mainCard = document.getElementById('main-card');
+        const loadingScreen = document.getElementById('loading');
+        const resultScreen = document.getElementById('result');
+
+        // Fungsi Tombol NO Lari
+        function moveButton() {
+            // Mengambil ukuran layar browser
+            const maxWidth = window.innerWidth - btnNo.offsetWidth;
+            const maxHeight = window.innerHeight - btnNo.offsetHeight;
+
+            // Menghasilkan posisi acak
+            const randomX = Math.floor(Math.random() * maxWidth);
+            const randomY = Math.floor(Math.random() * maxHeight);
+
+            // Mengubah posisi tombol menjadi absolute (bebas bergerak di layar)
+            btnNo.style.position = 'fixed'; // Menggunakan fixed agar keluar dari card
+            btnNo.style.left = randomX + 'px';
+            btnNo.style.top = randomY + 'px';
+        }
+
+        // Tambahan untuk HP (Touch Screen)
+        // Karena di HP tidak ada 'mouseover', kita pakai 'touchstart'
+        btnNo.addEventListener('touchstart', function(e) {
+            e.preventDefault(); // Mencegah tombol ditekan
+            moveButton();
+        });
+
+        // Fungsi Tombol YES
+        function sayYes() {
+            // 1. Sembunyikan kartu pertanyaan
+            mainCard.style.display = 'none';
+            // Sembunyikan tombol NO yang mungkin masih melayang
+            btnNo.style.display = 'none';
+
+            // 2. Munculkan Loading
+            loadingScreen.style.display = 'flex';
+
+            // 3. Tunggu 2.5 detik, lalu munculkan hasil
+            setTimeout(() => {
+                loadingScreen.style.display = 'none';
+                resultScreen.style.display = 'block'; // Munculkan kartu hasil
+                
+                // Efek konfeti sederhana (Opsional, visual background berubah)
+                document.body.style.backgroundColor = "#ffccd5";
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
